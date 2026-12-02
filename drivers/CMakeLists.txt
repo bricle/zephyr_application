@@ -9,3 +9,5 @@ add_subdirectory_ifdef(CONFIG_SENSOR sensor)
 
 # Out-of-tree drivers for existing driver classes
 add_subdirectory_ifdef(CONFIG_MODEM modem)
+
+add_subdirectory_ifdef(CONFIG_MEMC_STM32_W958D8NBY memc)

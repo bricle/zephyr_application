@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: Apache-2.0
+
+description: Winbond W958D8NBY 256-Mbit HyperRAM on STM32 XSPI
+
+compatible: "winbond,w958d8nby"
+
+include: base.yaml
+
+properties:
+  reg:
+    required: true
+
+  reset-gpios:
+    type: phandle-array
+    required: true
+    description: Active-low hardware reset line
+
+  max-frequency:
+    type: int
+    required: true
+    description: Maximum HyperBus clock frequency in Hz for this board

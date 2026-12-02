@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: Apache-2.0
+
+config MEMC_STM32_W958D8NBY
+	bool "Winbond W958D8NBY HyperRAM on STM32H7RS XSPI"
+	default y
+	depends on MEMC && SOC_SERIES_STM32H7RSX && DT_HAS_WINBOND_W958D8NBY_ENABLED
+	select USE_STM32_HAL_XSPI
+	select PINCTRL
+	select GPIO
+	help
+	  Initialize the W958D8NBY and enable memory-mapped access on its XSPI bus.
