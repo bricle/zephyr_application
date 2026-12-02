@@ -1,0 +1,6 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* Release SRAM2 from the Ethernet DMA reservation for the memc RAM test. */
+&mac {
+	status = "disabled";
+};

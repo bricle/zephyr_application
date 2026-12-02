@@ -1,0 +1,23 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/ {
+	chosen {
+		zephyr,flash = &flash0;
+		zephyr,flash-controller = &flash;
+		zephyr,code-partition = &boot_partition;
+	};
+};
+
+/* The chainloaded STM32H7RS early init temporarily selects voltage scale 1. */
+&pll {
+	div-p = <4>;
+};
+
+&rcc {
+	clock-frequency = <DT_FREQ_M(300)>;
+};
+
+/* HCLK doubles at application startup, taking the NOR clock from 25 to 50 MHz. */
+&ext_flash_ctrl {
+	ospi-max-frequency = <DT_FREQ_M(25)>;
+};

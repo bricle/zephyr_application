@@ -1,0 +1,8 @@
+board:
+  name: atk_dnh7rx
+  full_name: Alientek STM32H7RX (ATK-CNH7R7BBI)
+  vendor: alientek
+  socs:
+    - name: stm32h7r7xx
+      variants:
+        - name: ext_flash_app

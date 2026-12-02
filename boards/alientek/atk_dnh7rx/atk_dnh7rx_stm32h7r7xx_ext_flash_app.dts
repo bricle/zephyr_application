@@ -1,0 +1,50 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/dts-v1/;
+#include "atk_dnh7rx-common.dtsi"
+
+/ {
+	chosen {
+		zephyr,flash = &ext_flash;
+		zephyr,flash-controller = &ext_flash_ctrl;
+		zephyr,code-partition = &slot0_partition;
+	};
+
+	aliases {
+		mcuboot-button0 = &key0;
+	};
+};
+
+&flash0 {
+	partitions {
+		#address-cells = <1>;
+		#size-cells = <1>;
+		ranges;
+
+		boot_partition: partition@0 {
+			compatible = "zephyr,mapped-partition";
+			label = "mcuboot";
+			reg = <0 DT_SIZE_K(64)>;
+		};
+	};
+};
+
+&ext_flash {
+	partitions {
+		#address-cells = <1>;
+		#size-cells = <1>;
+		ranges;
+
+		slot0_partition: partition@0 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-0";
+			reg = <0 DT_SIZE_M(8)>;
+		};
+
+		storage_partition: partition@800000 {
+			compatible = "zephyr,mapped-partition";
+			label = "storage";
+			reg = <0x800000 DT_SIZE_M(24)>;
+		};
+	};
+};

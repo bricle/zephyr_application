@@ -1,0 +1,337 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+#include <st/h7rs/stm32h7r7X8.dtsi>
+#include <st/h7/stm32h7r7l8hxh-pinctrl.dtsi>
+#include <zephyr/dt-bindings/i2c/i2c.h>
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+
+/ {
+	model = "Alientek STM32H7RX with ATK-CNH7R7BBI";
+	compatible = "alientek,atk-dnh7rx";
+
+	chosen {
+		zephyr,console = &usart1;
+		zephyr,shell-uart = &usart1;
+		zephyr,sram = &sram0;
+		zephyr,dtcm = &dtcm;
+		zephyr,canbus = &fdcan1;
+	};
+
+	aliases {
+		led0 = &ds1;
+		led1 = &ds0;
+		sw0 = &key0;
+		sw1 = &key1;
+		sw2 = &key2;
+		sw3 = &key_up;
+		rtc = &rtc;
+		watchdog0 = &iwdg;
+		spi-flash0 = &ext_flash_ctrl;
+		eeprom-0 = &at24c02;
+	};
+
+	leds {
+		compatible = "gpio-leds";
+
+		ds1: led-0 {
+			gpios = <&gpioc 0 GPIO_ACTIVE_LOW>;
+			label = "Green DS1 (base board)";
+		};
+
+		ds0: led-1 {
+			gpios = <&gpiod 14 GPIO_ACTIVE_LOW>;
+			label = "Red DS0 (core board)";
+		};
+	};
+
+	buttons {
+		compatible = "gpio-keys";
+
+		key0: button-0 {
+			gpios = <&gpioe 9 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+			label = "KEY0";
+			zephyr,code = <INPUT_KEY_0>;
+		};
+
+		key1: button-1 {
+			gpios = <&gpioe 8 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+			label = "KEY1";
+			zephyr,code = <INPUT_KEY_1>;
+		};
+
+		key2: button-2 {
+			gpios = <&gpioe 7 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+			label = "KEY2";
+			zephyr,code = <INPUT_KEY_2>;
+		};
+
+		key_up: button-3 {
+			gpios = <&gpioc 13 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>;
+			label = "KEY_UP / WKUP";
+			zephyr,code = <INPUT_KEY_3>;
+		};
+	};
+
+	memory@90000000 {
+		compatible = "zephyr,memory-region";
+		reg = <0x90000000 DT_SIZE_M(32)>;
+		zephyr,memory-region = "EXT_NOR";
+		zephyr,memory-attr = <DT_MEM_ARM(ATTR_MPU_FLASH)>;
+	};
+
+	psram: memory@70000000 {
+		compatible = "zephyr,memory-region";
+		reg = <0x70000000 DT_SIZE_M(32)>;
+		zephyr,memory-region = "HYPERRAM";
+		zephyr,memory-attr = <DT_MEM_ARM(ATTR_MPU_RAM)>;
+	};
+};
+
+&clk_hse {
+	clock-frequency = <DT_FREQ_M(24)>;
+	status = "okay";
+};
+
+&clk_lse {
+	status = "okay";
+};
+
+&pll {
+	div-m = <6>;
+	mul-n = <300>;
+	div-p = <2>;
+	clocks = <&clk_hse>;
+	status = "okay";
+};
+
+&pll2 {
+	div-m = <6>;
+	mul-n = <100>;
+	div-s = <4>;
+	clocks = <&clk_hse>;
+	status = "okay";
+};
+
+&rcc {
+	clocks = <&pll>;
+	clock-frequency = <DT_FREQ_M(600)>;
+	dcpre = <1>;
+	hpre = <2>;
+	ppre1 = <2>;
+	ppre2 = <2>;
+	ppre4 = <2>;
+	ppre5 = <2>;
+};
+
+&pwr {
+	power-supply = "smps-direct";
+};
+
+&usart1 {
+	pinctrl-0 = <&usart1_tx_pb14 &usart1_rx_pb15>;
+	pinctrl-names = "default";
+	current-speed = <115200>;
+	status = "okay";
+};
+
+&rtc {
+	clocks = <&rcc STM32_CLOCK(APB4, 16)>,
+		 <&rcc STM32_SRC_LSE RTC_SEL(1)>;
+	status = "okay";
+};
+
+&iwdg {
+	status = "okay";
+};
+
+&rng {
+	status = "okay";
+};
+
+&i2c2 {
+	pinctrl-0 = <&i2c2_scl_pf1 &i2c2_sda_pf0>;
+	pinctrl-names = "default";
+	clock-frequency = <I2C_BITRATE_STANDARD>;
+	status = "okay";
+
+	at24c02: eeprom@50 {
+		compatible = "atmel,at24";
+		reg = <0x50>;
+		size = <256>;
+		pagesize = <8>;
+		address-width = <8>;
+		timeout = <5>;
+	};
+
+	qmi8658: imu@6a {
+		compatible = "qst,qmi8658a";
+		reg = <0x6a>;
+		int-gpios = <&gpioe 3 GPIO_ACTIVE_HIGH>;
+		int-pin = <1>;
+	};
+};
+
+&gpdma1 {
+	status = "okay";
+};
+
+&hpdma1 {
+	status = "okay";
+};
+
+/* Provide SDMMC1 for Zephyr revisions predating its SoC-level definition. */
+&{/soc} {
+	sdmmc1: sdmmc@52007000 {
+		compatible = "st,stm32-sdmmc";
+		reg = <0x52007000 0x1000>;
+		interrupts = <108 0>;
+		resets = <&rctl STM32_RESET(AHB5, 8)>;
+		clocks = <&rcc STM32_CLOCK(AHB5, 8)>, <&rcc STM32_SRC_PLL2_S SDMMC_SEL(0)>;
+		pinctrl-0 = <&sdmmc1_d0_pc8 &sdmmc1_d1_pc9 &sdmmc1_d2_pc10 &sdmmc1_d3_pc11
+			     &sdmmc1_ck_pc12 &sdmmc1_cmd_pd2>;
+		pinctrl-names = "default";
+		bus-width = <4>;
+		hw-flow-control;
+		max-bus-freq = <DT_FREQ_M(25)>;
+		disk-name = "SD";
+		status = "okay";
+
+		sd-card {
+			compatible = "zephyr,sdmmc-disk";
+			disk-name = "SD";
+		};
+	};
+};
+
+&spi5 {
+	pinctrl-0 = <&spi5_sck_pf15 &spi5_miso_pf12 &spi5_mosi_pf14>;
+	pinctrl-names = "default";
+	cs-gpios = <&gpiof 13 GPIO_ACTIVE_LOW>;
+	status = "okay";
+
+	sd-nand@0 {
+		compatible = "zephyr,sdhc-spi-slot";
+		reg = <0>;
+		spi-max-frequency = <DT_FREQ_M(25)>;
+
+		sd-nand-disk {
+			compatible = "zephyr,sdmmc-disk";
+			disk-name = "SDNAND";
+		};
+	};
+};
+
+/* P10 connects PD0/PD1 to the CAN transceiver. */
+&fdcan1 {
+	pinctrl-0 = <&fdcan1_rx_pd0 &fdcan1_tx_pd1>;
+	pinctrl-names = "default";
+	clocks = <&rcc STM32_CLOCK(APB1_2, 8)>,
+		 <&rcc STM32_SRC_HSE FDCAN_SEL(0)>;
+	status = "okay";
+};
+
+&sram2 {
+	zephyr,memory-attr = <DT_MEM_ARM(ATTR_MPU_RAM_NOCACHE)>;
+	status = "okay";
+};
+
+&mac {
+	pinctrl-0 = <&eth_rmii_ref_clk_pd7 &eth_rmii_crs_dv_pa7
+		     &eth_rmii_rxd0_pc4 &eth_rmii_rxd1_pc5
+		     &eth_rmii_tx_en_pg11 &eth_rmii_txd0_pg13 &eth_rmii_txd1_pg14
+		     &eth_mdio_pa4 &eth_mdc_pc1>;
+	pinctrl-names = "default";
+	phy-connection-type = "rmii";
+	phy-handle = <&phy0>;
+	status = "okay";
+};
+
+&mdio {
+	status = "okay";
+
+	phy0: ethernet-phy@0 {
+		/* The board has an RC power-on reset. The MII driver uses a soft reset. */
+		compatible = "ethernet-phy";
+		reg = <0>;
+		default-speeds = "10BASE Half-Duplex", "10BASE Full-Duplex",
+				 "100BASE Half-Duplex", "100BASE Full-Duplex";
+	};
+};
+
+zephyr_udc0: &usbotg_hs {
+	pinctrl-0 = <&usb_otg_hs_dm_pm5 &usb_otg_hs_dp_pm6>;
+	pinctrl-names = "default";
+	status = "okay";
+};
+
+&usbphyc {
+	status = "okay";
+};
+
+&iocell {
+	status = "okay";
+
+	vddxspi1 {
+		hslv-mode = "on";
+		compensation-enabled;
+	};
+
+	vddxspi2 {
+		hslv-mode = "on";
+		compensation-enabled;
+	};
+};
+
+&xspim {
+	status = "okay";
+};
+
+&xspi1 {
+	/* Keep the XSPI1 kernel clock on HCLK while chainloading the XIP image. */
+	pinctrl-0 = <&xspim_p1_ncs1_po0 &xspim_p1_clk_po4 &xspim_p1_dqs0_po2
+		     &xspim_p1_io0_pp0 &xspim_p1_io1_pp1 &xspim_p1_io2_pp2 &xspim_p1_io3_pp3
+		     &xspim_p1_io4_pp4 &xspim_p1_io5_pp5 &xspim_p1_io6_pp6 &xspim_p1_io7_pp7>;
+	pinctrl-names = "default";
+	status = "okay";
+
+	ext_flash_ctrl: xspi-nor@0 {
+		compatible = "st,stm32-xspi-nor";
+		reg = <0>;
+		#address-cells = <1>;
+		#size-cells = <1>;
+		ranges = <0 0x90000000 DT_SIZE_M(32)>;
+		size = <DT_SIZE_M(256)>; /* Bits */
+		ospi-max-frequency = <DT_FREQ_M(50)>;
+		spi-bus-width = <XSPI_OCTO_MODE>;
+		data-rate = <XSPI_DTR_TRANSFER>;
+		four-byte-opcodes;
+
+		ext_flash: flash@0 {
+			compatible = "soc-nv-flash";
+			reg = <0 DT_SIZE_M(32)>;
+			write-block-size = <1>;
+			erase-block-size = <DT_SIZE_K(4)>;
+			ranges;
+			#address-cells = <1>;
+			#size-cells = <1>;
+		};
+	};
+};
+
+&xspi2 {
+	clocks = <&rcc STM32_CLOCK(AHB5, 12)>, <&rcc STM32_SRC_PLL2_S XSPI2_SEL(1)>;
+	clock-names = "xspix", "xspi_ker";
+	/* W958D8NBY powers up in single-ended clock mode. */
+	pinctrl-0 = <&xspim_p2_ncs1_pn1 &xspim_p2_clk_pn6 &xspim_p2_dqs0_pn0
+		     &xspim_p2_io0_pn2 &xspim_p2_io1_pn3 &xspim_p2_io2_pn4 &xspim_p2_io3_pn5
+		     &xspim_p2_io4_pn8 &xspim_p2_io5_pn9 &xspim_p2_io6_pn10 &xspim_p2_io7_pn11>;
+	pinctrl-names = "default";
+	status = "okay";
+
+	memc: hyperram@0 {
+		compatible = "winbond,w958d8nby";
+		reg = <0>;
+		reset-gpios = <&gpion 12 GPIO_ACTIVE_LOW>;
+		max-frequency = <DT_FREQ_M(50)>;
+	};
+};

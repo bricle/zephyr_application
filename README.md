@@ -96,6 +96,9 @@ Once you have built the application, run the following command to flash it:
 west flash
 ```
 
+Build and flash instructions for the Alientek STM32H7RX with the high-spec H7R7 core board are in the
+[ATK-DNH7RX board guide](boards/alientek/atk_dnh7rx/README.md).
+
 ### Testing
 
 To execute Twister integration tests, run the following command:

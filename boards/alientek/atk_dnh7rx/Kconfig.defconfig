@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: Apache-2.0
+
+if BOARD_ATK_DNH7RX
+
+configdefault ETH_DRIVER
+	default y
+
+configdefault SDMMC_STM32
+	default n if SDMMC_SUBSYS
+
+endif

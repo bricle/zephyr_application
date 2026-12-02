@@ -1,0 +1,30 @@
+name: Alientek STM32H7RX (ATK-CNH7R7BBI)
+type: mcu
+arch: arm
+vendor: alientek
+toolchain:
+  - zephyr
+supported:
+  - can
+  - dma
+  - eeprom
+  - entropy
+  - gpio
+  - i2c
+  - memc
+  - netif:eth
+  - rtc
+  - sdhc
+  - spi
+  - uart
+  - usbd
+  - watchdog
+variants:
+  atk_dnh7rx/stm32h7r7xx:
+    twister: true
+    ram: 456
+    flash: 64
+  atk_dnh7rx/stm32h7r7xx/ext_flash_app:
+    sysbuild: true
+    ram: 456
+    flash: 8191
