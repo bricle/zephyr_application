@@ -8,9 +8,14 @@
 	};
 };
 
-/* The chainloaded STM32H7RS early init temporarily selects voltage scale 1. */
+/* Run the bootloader at VOS1 so the XIP application can safely enter at VOS1. */
+&pwr {
+	compatible = "alientek,atk-dnh7rx-pwr", "st,stm32h7rs-pwr", "st,stm32h7-pwr";
+	voltage-scale = <1>;
+};
+
 &pll {
-	div-p = <4>;
+	div-p = <2>;
 };
 
 &rcc {
@@ -20,4 +25,9 @@
 /* HCLK doubles at application startup, taking the NOR clock from 25 to 50 MHz. */
 &ext_flash_ctrl {
 	ospi-max-frequency = <DT_FREQ_M(25)>;
+};
+
+/* The bootloader does not use the external RAM. */
+&memc {
+	status = "disabled";
 };

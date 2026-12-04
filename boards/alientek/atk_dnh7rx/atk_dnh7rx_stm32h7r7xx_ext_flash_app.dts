@@ -15,6 +15,19 @@
 	};
 };
 
+&pll2 {
+	/* PLL2_S remains at 100 MHz for SDMMC. */
+	div-t = <1>;
+};
+
+&xspi2 {
+	clocks = <&rcc STM32_CLOCK(AHB5, 12)>, <&rcc STM32_SRC_PLL2_T XSPI2_SEL(2)>;
+};
+
+&memc {
+	max-frequency = <DT_FREQ_M(200)>;
+};
+
 &flash0 {
 	partitions {
 		#address-cells = <1>;

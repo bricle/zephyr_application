@@ -2,3 +2,13 @@
 
 config BOARD_ATK_DNH7RX
 	select SOC_STM32H7R7XX
+
+config ATK_DNH7RX_XIP_NOR_200MHZ
+	bool "Run the ATK-DNH7RX XIP NOR at 200 MHz"
+	default y
+	depends on BOARD_ATK_DNH7RX_STM32H7R7XX_EXT_FLASH_APP
+	depends on FLASH_STM32_XSPI_RAM_RELOCATION
+	help
+	  Raise the mapped NOR clock after MCUboot has handed control to the
+	  application. Use the conservative clock if the faster read fails its
+	  startup check.

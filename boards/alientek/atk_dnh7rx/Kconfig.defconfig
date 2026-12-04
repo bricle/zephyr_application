@@ -8,4 +8,14 @@ configdefault ETH_DRIVER
 configdefault SDMMC_STM32
 	default n if SDMMC_SUBSYS
 
+if BOARD_ATK_DNH7RX_STM32H7R7XX_EXT_FLASH_APP && STM32_APP_IN_EXT_FLASH && XIP
+
+configdefault FLASH
+	default y
+
+configdefault MEMC
+	default y
+
+endif
+
 endif

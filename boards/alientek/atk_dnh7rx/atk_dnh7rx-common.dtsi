@@ -97,9 +97,9 @@
 };
 
 &pll {
-	div-m = <6>;
-	mul-n = <300>;
-	div-p = <2>;
+	div-m = <2>;
+	mul-n = <50>;
+	div-p = <1>;
 	clocks = <&clk_hse>;
 	status = "okay";
 };

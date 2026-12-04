@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: Apache-2.0
+
+description: STM32H7R/S power controller with the ATK-DNH7RX board's voltage scale selection
+
+compatible: "alientek,atk-dnh7rx-pwr"
+
+include: st,stm32h7rs-pwr.yaml
+
+properties:
+  voltage-scale:
+    type: int
+    required: true
+    enum: [0, 1]
+    description: Core voltage scaling range in Run mode

@@ -12,6 +12,15 @@ MCU 为 `STM32H7R7L8H6H`，使用 24 MHz HSE、32.768 kHz LSE 和内部 SMPS 供
 外部 NOR 为 32 MiB MX25UM25645G。前 8 MiB 是 MCUboot 应用槽，后 24 MiB 是 `storage` 分区。
 两个目标均以片内 456 KiB AXI SRAM 作为 Zephyr 主 RAM。
 
+| XIP 启动阶段 | CPU | XSPI1 NOR | XSPI2 HyperRAM |
+| --- | ---: | ---: | ---: |
+| 片内 MCUboot | 300 MHz（VOS1） | 25 MHz | 未初始化 |
+| 外部 Flash 应用 | 600 MHz（VOS0） | 200 MHz | 200 MHz |
+
+应用接管时先沿用 MCUboot 的映射时序，NOR 随 HCLK 升到 50 MHz。片内 SRAM 中的初始化代码
+随后将 NOR 切到 200 MHz，并用应用镜像开头的数据核对读回结果。校验失败时恢复 50 MHz。
+可通过 `CONFIG_ATK_DNH7RX_XIP_NOR_200MHZ=n` 让 XIP 应用一直使用 50 MHz NOR。
+
 ## 构建和烧录片内固件
 
 在 `zephyr_application` 中运行以下命令。连接外置 ST-LINK 到 SWD，P6 短接 2–3，使 BOOT0 为低电平。
@@ -55,7 +64,7 @@ mcumgr -c h7rx reset
 | 以太网 | YT8512C，RMII，PHY 地址 0，驱动通过 MDIO 软复位 |
 | CAN | FDCAN1，PD0 RX、PD1 TX，将 P10 跳线接到 CAN 收发器 |
 | 存储卡 | 底板 microSD 使用 SDMMC1，磁盘名 `SD`。核心板 16 Gbit SD NAND 使用 SPI5，磁盘名 `SDNAND` |
-| HyperRAM | 32 MiB W958D8NBY，XSPI2 单端时钟 50 MHz，映射地址 `0x70000000`，链接区域 `HYPERRAM` |
+| HyperRAM | 32 MiB W958D8NBY，片内固件启用后为 50 MHz，XIP 应用默认启用且为 200 MHz，映射地址 `0x70000000`，链接区域 `HYPERRAM` |
 
 应用启用 `CONFIG_MEMC=y` 后可通过 `DEVICE_DT_GET(DT_NODELABEL(memc))` 检查 HyperRAM 是否就绪，
 再访问映射区域。可以用 Zephyr 的读写测试构建验证镜像。
