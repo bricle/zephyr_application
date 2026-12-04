@@ -50,11 +50,10 @@ mcumgr -c h7rx reset
 | USART1 / CH340C | PB14 TX、PB15 RX，底板 P12 |
 | 用户 LED | `led0` 为底板 DS1 / PC0，`led1` 为核心板 DS0 / PD14，均低电平有效。P5 的 VREF 跳帽会关闭核心板 DS0 |
 | 按键 | `sw0`–`sw2` 为 PE9、PE8、PE7，低电平有效。`sw3` 为 PC13，高电平有效 |
-| RTC、IWDG、RNG | 片上外设，RTC 使用 LSE |
-| I²C2 | PF1 SCL、PF0 SDA，AT24C02 地址 `0x50`，QMI8658A 地址 `0x6a` |
+| RTC、IWDG | 片上外设，RTC 使用 LSE |
+| I²C2 | PF1 SCL、PF0 SDA，AT24C02 地址 `0x50` |
 | 以太网 | YT8512C，RMII，PHY 地址 0，驱动通过 MDIO 软复位 |
 | CAN | FDCAN1，PD0 RX、PD1 TX，将 P10 跳线接到 CAN 收发器 |
-| USB 设备 | OTG HS，PM5 D−、PM6 D+，使用核心板 USB OTG 或将底板 P11 跳线设置为 HS |
 | 存储卡 | 底板 microSD 使用 SDMMC1，磁盘名 `SD`。核心板 16 Gbit SD NAND 使用 SPI5，磁盘名 `SDNAND` |
 | HyperRAM | 32 MiB W958D8NBY，XSPI2 单端时钟 50 MHz，映射地址 `0x70000000`，链接区域 `HYPERRAM` |
 
@@ -66,3 +65,10 @@ west build --sysbuild -b atk_dnh7rx/stm32h7r7xx/ext_flash_app -d build-h7rx-ram 
   ../zephyr/tests/drivers/memc/ram -- \
   -DEXTRA_DTC_OVERLAY_FILE="$PWD/boards/alientek/atk_dnh7rx/overlays/hyperram_test.overlay"
 ```
+
+## ES8388 音频
+
+音频应用可启用 `overlays/es8388.overlay`。底板 ES8388 通过 I²C2 地址 `0x10` 配置，
+SAI1 B 块用 PF7、PF8、PF9 输出 MCLK、BCLK、LRCK，PF6 输出播放数据。
+SAI1 A 块用 PE6 接收录音数据，并与 B 块同步。
+构建及录放验证方法见 [ES8388 测试应用](../../../apps/atk_dnh7rx_es8388/README.md)。

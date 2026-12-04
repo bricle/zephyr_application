@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Everest Semiconductor ES8388 stereo audio codec with I2C control and
+  standard I2S audio. The controller provides MCLK, BCLK and shared LRCK.
+
+compatible: "everest,es8388"
+
+include: i2c-device.yaml
+
+properties:
+  everest,adc-input:
+    type: string
+    default: "line1"
+    enum: [line1, line2, differential1, differential2]
+    description: |
+      ADC input pair. A differential input is sampled by the left ADC and
+      copied to both I2S channels.
+
+  everest,adc-pga-gain-db:
+    type: int
+    default: 0
+    enum: [0, 3, 6, 9, 12, 15, 18, 21, 24]
+    description: Analog ADC gain in dB before digital volume control.
+
+  everest,dac-output:
+    type: string
+    default: "out1"
+    enum: [out1, out2, both]
+    description: Analog output pairs driven by the stereo DAC.

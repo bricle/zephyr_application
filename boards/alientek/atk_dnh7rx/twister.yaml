@@ -8,7 +8,6 @@ supported:
   - can
   - dma
   - eeprom
-  - entropy
   - gpio
   - i2c
   - memc
@@ -17,7 +16,6 @@ supported:
   - sdhc
   - spi
   - uart
-  - usbd
   - watchdog
 variants:
   atk_dnh7rx/stm32h7r7xx:

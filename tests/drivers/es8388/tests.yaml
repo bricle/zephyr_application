@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: Apache-2.0
+
+tests:
+  drivers.audio.es8388:
+    tags: [drivers, audio]
+    platform_allow: native_sim/native/64
+    integration_platforms:
+      - native_sim/native/64

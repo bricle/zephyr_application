@@ -1,0 +1,13 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+&i2c0 {
+	status = "okay";
+
+	es8388: codec@10 {
+		compatible = "everest,es8388";
+		reg = <0x10>;
+		everest,adc-input = "differential1";
+		everest,adc-pga-gain-db = <12>;
+		everest,dac-output = "both";
+	};
+};

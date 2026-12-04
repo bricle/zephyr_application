@@ -6,4 +6,5 @@ rsource "blink/Kconfig"
 rsource "sensor/Kconfig"
 rsource "modem/Kconfig"
 rsource "memc/Kconfig"
+rsource "audio/Kconfig"
 endmenu

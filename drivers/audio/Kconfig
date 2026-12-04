@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: Apache-2.0
+
+config AUDIO_CODEC_ES8388
+	bool "Everest Semiconductor ES8388 audio codec"
+	default y
+	depends on AUDIO_CODEC && DT_HAS_EVEREST_ES8388_ENABLED
+	select I2C
+	help
+	  Enable stereo playback and capture over standard I2S with external
+	  MCLK, BCLK and LRCK. Digital gain is in whole dB from -96 to 0 dB.
+	  The ADC and DAC each have a separate stereo mute control.

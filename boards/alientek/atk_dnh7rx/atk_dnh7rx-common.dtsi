@@ -144,10 +144,6 @@
 	status = "okay";
 };
 
-&rng {
-	status = "okay";
-};
-
 &i2c2 {
 	pinctrl-0 = <&i2c2_scl_pf1 &i2c2_sda_pf0>;
 	pinctrl-names = "default";
@@ -161,13 +157,6 @@
 		pagesize = <8>;
 		address-width = <8>;
 		timeout = <5>;
-	};
-
-	qmi8658: imu@6a {
-		compatible = "qst,qmi8658a";
-		reg = <0x6a>;
-		int-gpios = <&gpioe 3 GPIO_ACTIVE_HIGH>;
-		int-pin = <1>;
 	};
 };
 
@@ -256,16 +245,6 @@
 		default-speeds = "10BASE Half-Duplex", "10BASE Full-Duplex",
 				 "100BASE Half-Duplex", "100BASE Full-Duplex";
 	};
-};
-
-zephyr_udc0: &usbotg_hs {
-	pinctrl-0 = <&usb_otg_hs_dm_pm5 &usb_otg_hs_dp_pm6>;
-	pinctrl-names = "default";
-	status = "okay";
-};
-
-&usbphyc {
-	status = "okay";
 };
 
 &iocell {

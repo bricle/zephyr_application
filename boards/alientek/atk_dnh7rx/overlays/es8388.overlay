@@ -1,0 +1,72 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+#include <zephyr/dt-bindings/dma/stm32_dma.h>
+
+/ {
+	aliases {
+		codec0 = &es8388;
+		i2s-rx = &sai1_a;
+		i2s-tx = &sai1_b;
+	};
+};
+
+&i2c2 {
+	es8388: codec@10 {
+		compatible = "everest,es8388";
+		reg = <0x10>;
+		everest,adc-input = "differential1";
+		everest,adc-pga-gain-db = <12>;
+		everest,dac-output = "both";
+	};
+};
+
+&pll3 {
+	/* 24 MHz HSE -> 49.152 MHz SAI clock -> 12.288 MHz MCLK at 48 kHz. */
+	div-m = <6>;
+	mul-n = <98>;
+	fracn = <2490>;
+	div-p = <8>;
+	clocks = <&clk_hse>;
+	status = "okay";
+};
+
+&sai1 {
+	clocks = <&rcc STM32_CLOCK(APB2, 22)>, <&rcc STM32_SRC_PLL3_P SAI1_SEL(2)>;
+	status = "okay";
+};
+
+&sai1_a {
+	/* Block A receives ASDOUT using block B's BCLK and LRCK. */
+	pinctrl-0 = <&sai1_sd_a_pe6>;
+	pinctrl-names = "default";
+	dmas = <&gpdma1 1 63 (STM32_DMA_32BITS | STM32_DMA_PRIORITY_HIGH)>;
+	dma-names = "rx";
+	synchronous;
+	status = "okay";
+};
+
+&sai1_b {
+	pinctrl-0 = <&sai1_mclk_b_pf7 &sai1_sck_b_pf8 &sai1_fs_b_pf9 &sai1_sd_b_pf6>;
+	pinctrl-names = "default";
+	dmas = <&gpdma1 0 64 (STM32_DMA_32BITS | STM32_DMA_PRIORITY_HIGH)>;
+	dma-names = "tx";
+	mclk-enable;
+	mclk-divider = "div-256";
+	status = "okay";
+};
+
+&sai1_sd_b_pf6 {
+	slew-rate = "high-speed";
+};
+
+&sai1_mclk_b_pf7 {
+	slew-rate = "high-speed";
+};
+
+&sai1_sck_b_pf8 {
+	slew-rate = "high-speed";
+};
+
+&sai1_fs_b_pf9 {
+	slew-rate = "high-speed";
+};

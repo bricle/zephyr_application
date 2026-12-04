@@ -11,3 +11,4 @@ add_subdirectory_ifdef(CONFIG_SENSOR sensor)
 add_subdirectory_ifdef(CONFIG_MODEM modem)
 
 add_subdirectory_ifdef(CONFIG_MEMC_STM32_W958D8NBY memc)
+add_subdirectory_ifdef(CONFIG_AUDIO_CODEC_ES8388 audio)
