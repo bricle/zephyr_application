@@ -31,6 +31,26 @@ west build -b atk_dnh7rx -d build-h7rx-blinky ../zephyr/samples/basic/blinky
 west flash -d build-h7rx-blinky
 ```
 
+### 在片内运行时用 MSPI 访问外部 NOR
+
+以下配置让片内应用通过 Zephyr 的 STM32 MSPI 控制器和通用 NOR 驱动访问 XSPI1。
+MX25UM25645G 使用八线 DTR，时钟为 HCLK / 6（50 MHz）。XSPI2 的 W958D8NBY 使用板级 HyperRAM 驱动。
+
+```sh
+west build -b atk_dnh7rx -d build-h7rx-mspi app -- \
+  -DEXTRA_DTC_OVERLAY_FILE="$PWD/boards/alientek/atk_dnh7rx/overlays/mspi_nor.overlay" \
+  -DCONFIG_FLASH=y -DCONFIG_MSPI_MEMMAP=y
+```
+
+应用通过 `DEVICE_DT_GET(DT_NODELABEL(ext_flash_ctrl))` 获取 Flash 设备，确认就绪后再读写。
+MSPI 初始化会重配 XSPI1，擦写会暂停映射，因此从这片 NOR 取指的 `ext_flash_app` 使用原有 XSPI 驱动。
+
+在 Zephyr `4af97cb372c` 上，片内 SRAM 测试程序以 600 MHz 运行，连续读 1 MiB，取三轮中位数。
+50 MHz 时直接读映射区为 95.36 MiB/s，每次调用 `flash_read()` 读 64 KiB 为 36.70 MiB/s。
+测试程序另行确认 20 个等待周期，暂停映射并切到 PLL2_T / 2（200 MHz），重新映射后校验镜像头部。
+此时两项结果分别为 261.44 和 48.04 MiB/s。该版本的 [STM32 MSPI 驱动](https://github.com/zephyrproject-rtos/zephyr/blob/4af97cb372c26535b50f866b96dfa23fb897035f/drivers/mspi/mspi_stm32_xspi.c#L1043)
+在每次映射读取后休眠 1 ms。
+
 ## 构建和烧录外部 Flash 固件
 
 以下命令构建仓库自带的 `app` 和 MCUboot，并通过 SWD 将 MCUboot 烧到片内 Flash。

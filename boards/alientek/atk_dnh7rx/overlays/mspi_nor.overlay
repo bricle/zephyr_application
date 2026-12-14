@@ -1,0 +1,30 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* Use only when the application executes outside XSPI1. */
+&xspi1 {
+	compatible = "st,stm32-xspi-controller";
+	op-mode = "MSPI_OP_MODE_CONTROLLER";
+	clock-frequency = <DT_FREQ_M(50)>;
+	st,csbound = <0>;
+};
+
+&ext_flash_ctrl {
+	compatible = "st,nor", "mxicy,mx25u", "jedec,nor";
+	/delete-property/ ospi-max-frequency;
+	/delete-property/ spi-bus-width;
+	/delete-property/ data-rate;
+	/delete-property/ four-byte-opcodes;
+
+	st,mem-type = "macronix";
+	mspi-max-frequency = <DT_FREQ_M(50)>;
+	mspi-io-mode = "MSPI_IO_MODE_OCTAL";
+	mspi-data-rate = "MSPI_DATA_RATE_DUAL";
+	mspi-hardware-ce-num = <0>;
+	command-length = "INSTR_2_BYTE";
+	address-length = "ADDR_4_BYTE";
+	read-command = <0xee11>;
+	write-command = <0x12ed>;
+	initial-soft-reset;
+	t-reset-recovery = <100000>;
+	memmap-config = <1 0 DT_SIZE_M(32) 1>;
+};
