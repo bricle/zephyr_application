@@ -1,0 +1,5 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+&es8388 {
+	everest,dac-output = "out1";
+};

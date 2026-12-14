@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: Apache-2.0
+
+mainmenu "ATK-DNH7RX ES8388 audio test"
+
+choice
+	prompt "Audio test mode"
+	default ES8388_TEST_DUPLEX
+
+config ES8388_TEST_DUPLEX
+	bool "Playback and capture"
+
+config ES8388_TEST_CAPTURE
+	bool "Capture only (DAC powered down)"
+
+config ES8388_TEST_PLAYBACK
+	bool "Playback only (ADC powered down)"
+
+endchoice
+
+source "Kconfig.zephyr"
